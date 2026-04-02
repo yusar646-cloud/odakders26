@@ -90,7 +90,7 @@
         .avatar { font-size: 2rem; background: rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 12px; }
         .icon-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-main); width: 38px; height: 38px; border-radius: 10px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
         .icon-btn:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
-        .actions-wrapper { display: flex; gap: 8px; }
+        .actions-wrapper { display: flex; gap: 8px; flex-wrap: wrap; }
 
         .timer-display { text-align: center; font-size: 3.5rem; font-weight: 600; margin: 15px 0; letter-spacing: 2px; color: var(--success); text-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
         .active-mode-label { text-align: center; color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 500;}
@@ -127,18 +127,32 @@
         .log-item .duration { font-weight: 600; color: var(--accent); background: rgba(59, 130, 246, 0.1); padding: 4px 8px; border-radius: 6px; }
 
         /* DERS PROGRAMI */
-        #schedule-section { padding: clamp(20px, 2.4vw, 34px); }
-        .schedule-shell { display: flex; flex-direction: column; gap: 24px; }
+        #schedule-section, #comparison-section { padding: clamp(20px, 2.4vw, 34px); }
+        .schedule-shell, .comparison-shell { display: flex; flex-direction: column; gap: 24px; }
         .schedule-hero {
             display: flex; justify-content: space-between; align-items: stretch;
             flex-wrap: wrap; gap: 20px; padding: 4px 4px 0;
         }
+        .comparison-hero {
+            display: flex; justify-content: space-between; align-items: stretch;
+            flex-wrap: wrap; gap: 20px;
+        }
         .schedule-heading { flex: 1 1 420px; min-width: 0; }
+        .comparison-heading { flex: 1 1 340px; min-width: 0; }
         .schedule-heading h2 { text-align: left; margin-bottom: 10px; }
+        .comparison-heading h2 { text-align: left; margin-bottom: 10px; }
         .schedule-heading p {
             max-width: 720px; color: var(--text-muted); line-height: 1.7; font-size: 0.95rem;
         }
+        .comparison-heading p {
+            max-width: 720px; color: var(--text-muted); line-height: 1.7; font-size: 0.95rem;
+        }
         .schedule-summary {
+            flex: 1 1 340px;
+            display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr));
+            gap: 12px; min-width: 0;
+        }
+        .comparison-summary {
             flex: 1 1 340px;
             display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr));
             gap: 12px; min-width: 0;
@@ -169,12 +183,25 @@
         .schedule-board-header p {
             color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; max-width: 660px;
         }
-        .schedule-board-badge {
+        .schedule-board-actions {
+            display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px;
+        }
+        .schedule-board-badge, .schedule-status-chip {
             display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px;
-            border-radius: 999px; background: rgba(16, 185, 129, 0.14);
-            color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.24);
+            border-radius: 999px;
             font-size: 0.82rem; font-weight: 600; white-space: nowrap;
         }
+        .schedule-board-badge {
+            background: rgba(16, 185, 129, 0.14);
+            color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.24);
+        }
+        .schedule-status-chip {
+            background: rgba(59, 130, 246, 0.12);
+            color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.28);
+        }
+        .schedule-status-chip.saving { color: #fde68a; border-color: rgba(250, 204, 21, 0.4); background: rgba(250, 204, 21, 0.1); }
+        .schedule-status-chip.saved { color: #bbf7d0; border-color: rgba(74, 222, 128, 0.35); background: rgba(34, 197, 94, 0.1); }
+        .schedule-status-chip.error { color: #fecaca; border-color: rgba(248, 113, 113, 0.4); background: rgba(239, 68, 68, 0.12); }
         .schedule-grid {
             display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 16px; align-items: start;
@@ -198,14 +225,14 @@
         .day-note { color: var(--text-muted); font-size: 0.74rem; margin-top: 2px; }
 
         .slot-labels, .slot {
-            display: grid; grid-template-columns: 34px minmax(0, 1fr) 78px;
+            display: grid; grid-template-columns: 34px minmax(0, 1fr) 78px 30px;
             gap: 8px; align-items: center;
         }
         .slot-labels {
             padding: 0 2px; margin-top: 2px; color: var(--text-muted); font-size: 0.7rem;
             text-transform: uppercase; letter-spacing: 0.08em;
         }
-        .slot-labels span:first-child { text-align: center; }
+        .slot-labels span:first-child, .slot-labels span:last-child { text-align: center; }
         .slot { margin-bottom: 8px; }
         .slot-order {
             width: 34px; height: 40px; border-radius: 12px;
@@ -226,6 +253,15 @@
         }
         .slot-duration input { text-align: center; font-weight: 600; }
         .slot input::placeholder { color: rgba(148, 163, 184, 0.58); font-size: 0.76rem; }
+        .slot-action-placeholder { width: 30px; height: 30px; }
+        .slot-remove-btn {
+            width: 30px; height: 30px; border-radius: 10px; border: 1px solid rgba(248, 113, 113, 0.22);
+            background: rgba(239, 68, 68, 0.1); color: #fda4af; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; transition: 0.2s;
+        }
+        .slot-remove-btn:hover {
+            background: rgba(239, 68, 68, 0.18); color: white; border-color: rgba(248, 113, 113, 0.42);
+        }
 
         .extra-slot { display: none; }
         .show-extra-btn {
@@ -240,34 +276,204 @@
         .schedule-actions { display: flex; gap: 16px; flex-wrap: wrap; }
         .schedule-actions .btn { margin-top: 0; flex: 1 1 220px; }
 
+        /* KARŞILAŞTIRMA */
+        .comparison-grid {
+            display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px;
+        }
+        .comparison-card {
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.92));
+            border: 1px solid rgba(148, 163, 184, 0.12); border-radius: 20px; padding: 16px;
+            box-shadow: 0 16px 30px rgba(2, 6, 23, 0.18); min-width: 0;
+        }
+        .comparison-card-head {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px;
+        }
+        .comparison-card-head strong { font-size: 0.98rem; font-weight: 600; }
+        .comparison-card-head span { color: var(--text-muted); font-size: 0.78rem; }
+        .comparison-balance {
+            padding: 6px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap;
+            border: 1px solid transparent;
+        }
+        .comparison-balance.positive { color: #bbf7d0; background: rgba(34, 197, 94, 0.12); border-color: rgba(74, 222, 128, 0.24); }
+        .comparison-balance.negative { color: #fecaca; background: rgba(239, 68, 68, 0.12); border-color: rgba(248, 113, 113, 0.24); }
+        .comparison-balance.neutral { color: #cbd5e1; background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.18); }
+        .comparison-metrics { display: grid; gap: 10px; }
+        .comparison-metric-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            padding: 10px 12px; border-radius: 14px; background: rgba(15, 23, 42, 0.48);
+            border: 1px solid rgba(148, 163, 184, 0.08);
+        }
+        .comparison-metric-row span { color: var(--text-muted); font-size: 0.78rem; }
+        .comparison-metric-row strong { font-size: 0.9rem; font-weight: 600; }
+        .comparison-progress-wrap { margin-top: 14px; }
+        .comparison-progress-meta {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;
+        }
+        .comparison-progress {
+            height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.12); overflow: hidden;
+        }
+        .comparison-progress span {
+            display: block; height: 100%; border-radius: inherit;
+            background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+        }
+
+        /* NOT PANELİ */
+        .notes-fab {
+            position: fixed; right: 22px; bottom: 24px; width: 58px; height: 58px; border-radius: 18px;
+            border: 1px solid rgba(96, 165, 250, 0.4); background: linear-gradient(135deg, #2563eb 0%, #0f172a 100%);
+            color: white; box-shadow: 0 18px 35px rgba(15, 23, 42, 0.38); cursor: grab;
+            display: flex; align-items: center; justify-content: center; z-index: 1200; font-size: 1.15rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .notes-fab:hover { transform: translateY(-2px); box-shadow: 0 22px 38px rgba(15, 23, 42, 0.42); }
+        .notes-fab:active { cursor: grabbing; transform: scale(0.98); }
+        .notes-panel {
+            position: fixed; width: min(360px, calc(100vw - 24px)); min-height: 280px; z-index: 1199;
+            background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 22px;
+            box-shadow: 0 22px 50px rgba(2, 6, 23, 0.45); padding: 16px;
+            opacity: 0; pointer-events: none; transform: translateY(10px) scale(0.98); transition: 0.2s;
+        }
+        .notes-panel.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+        .notes-header {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;
+        }
+        .notes-header h3 { font-size: 1rem; margin-bottom: 4px; }
+        .notes-header p { color: var(--text-muted); font-size: 0.78rem; }
+        .notes-close-btn {
+            width: 34px; height: 34px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(255,255,255,0.04); color: var(--text-main); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .notes-textarea {
+            width: 100%; min-height: 210px; resize: none; border-radius: 16px; padding: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(2, 6, 23, 0.42);
+            color: white; outline: none; line-height: 1.6;
+        }
+        .notes-textarea:focus {
+            border-color: rgba(96, 165, 250, 0.9); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+        .notes-footer {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px;
+            color: var(--text-muted); font-size: 0.74rem;
+        }
+        .notes-save-state.saving { color: #fde68a; }
+        .notes-save-state.saved { color: #bbf7d0; }
+        .notes-save-state.error { color: #fecaca; }
+
+        /* AYARLAR */
+        .interface-option-list { display: grid; gap: 10px; }
+        .interface-option input { display: none; }
+        .interface-option-content {
+            display: block; padding: 14px 16px; border-radius: 16px; cursor: pointer;
+            border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(15, 23, 42, 0.36);
+            transition: 0.2s;
+        }
+        .interface-option strong { display: block; font-size: 0.95rem; margin-bottom: 4px; }
+        .interface-option small { display: block; color: var(--text-muted); line-height: 1.5; }
+        .interface-option input:checked + .interface-option-content {
+            border-color: rgba(96, 165, 250, 0.55); background: rgba(59, 130, 246, 0.12);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.08);
+        }
+
         @media (max-width: 1280px) {
             .schedule-hero { flex-direction: column; }
             .schedule-summary {
                 width: 100%; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr));
             }
             .schedule-grid:not(.force-desktop) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .comparison-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
 
         @media (max-width: 900px) {
             #schedule-section { padding: 24px 20px; }
+            #comparison-section { padding: 24px 20px; }
             .schedule-grid:not(.force-desktop) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .schedule-actions { flex-direction: column; }
             .schedule-actions .btn { flex-basis: auto; }
         }
 
         @media (max-width: 640px) {
             .schedule-summary { grid-template-columns: 1fr; }
+            .comparison-summary { grid-template-columns: 1fr; }
             .schedule-board-header { flex-direction: column; align-items: flex-start; }
             .schedule-grid:not(.force-desktop) { grid-template-columns: 1fr; }
+            .comparison-grid { grid-template-columns: 1fr; }
             #schedule-export-area { padding: 20px; border-radius: 22px; }
-            .slot-labels, .slot { grid-template-columns: 30px minmax(0, 1fr) 72px; gap: 6px; }
+            .slot-labels, .slot { grid-template-columns: 30px minmax(0, 1fr) 72px 28px; gap: 6px; }
             .slot-order { width: 30px; }
             .slot input { padding: 0 10px; }
             .day-chip { width: 38px; height: 38px; border-radius: 12px; }
+            .notes-footer { flex-direction: column; align-items: flex-start; }
         }
 
         /* PNG çıktısı alınırken tabloyu masaüstü görünümüne sokma sınıfı */
         .force-desktop { grid-template-columns: repeat(7, 1fr) !important; width: 1500px !important; gap: 16px; }
+
+        @media (max-width: 900px) {
+            body.mobile-ui {
+                align-items: flex-start;
+                padding: 10px;
+            }
+            body.mobile-ui .container {
+                max-width: none;
+                width: 100%;
+                padding: 20px;
+                border-radius: 26px;
+                background: rgba(15, 23, 42, 0.9);
+                border-color: rgba(96, 165, 250, 0.14);
+            }
+            body.mobile-ui .container.wide { align-self: stretch; }
+            body.mobile-ui #app-section,
+            body.mobile-ui #settings-section,
+            body.mobile-ui #schedule-section,
+            body.mobile-ui #comparison-section {
+                min-height: calc(100vh - 20px);
+            }
+            body.mobile-ui .user-panel {
+                padding: 16px;
+                border-radius: 22px;
+            }
+            body.mobile-ui .avatar {
+                font-size: 1.8rem;
+                padding: 6px 10px;
+                border-radius: 14px;
+            }
+            body.mobile-ui .timer-display {
+                font-size: clamp(2.7rem, 12vw, 4.1rem);
+                margin: 12px 0 18px;
+            }
+            body.mobile-ui .mode-grid {
+                gap: 10px;
+            }
+            body.mobile-ui .mode-btn {
+                min-height: 112px;
+                border-radius: 20px;
+                padding: 16px 10px;
+            }
+            body.mobile-ui .log-section,
+            body.mobile-ui #schedule-export-area {
+                border-radius: 22px;
+            }
+            body.mobile-ui .btn {
+                min-height: 50px;
+                border-radius: 16px;
+            }
+            body.mobile-ui .input-group input,
+            body.mobile-ui .input-group select {
+                min-height: 48px;
+                border-radius: 16px;
+            }
+            body.mobile-ui .notes-fab {
+                width: 62px;
+                height: 62px;
+                border-radius: 20px;
+            }
+            body.mobile-ui .notes-panel {
+                width: min(380px, calc(100vw - 20px));
+            }
+        }
     </style>
 </head>
 <body>
@@ -304,6 +510,7 @@
                 </div>
                 <div class="actions-wrapper">
                     <button class="icon-btn" id="open-schedule-btn" title="Ders Programı"><i class="fas fa-calendar-alt"></i></button>
+                    <button class="icon-btn" id="open-comparison-btn" title="Karşılaştırma"><i class="fas fa-chart-column"></i></button>
                     <button class="icon-btn" id="settings-btn" title="Ayarlar"><i class="fas fa-cog"></i></button>
                 </div>
             </div>
@@ -366,6 +573,26 @@
             <input type="color" id="set-glow-color" value="#ffff00">
         </div>
 
+        <div class="input-group hidden" id="mobile-interface-group">
+            <label>Arayüz</label>
+            <div class="interface-option-list">
+                <label class="interface-option">
+                    <input type="radio" name="interface-mode" value="mobile">
+                    <span class="interface-option-content">
+                        <strong>Mobil Arayüz</strong>
+                        <small>Mobil ekranlar için yenilenmiş modern görünüm.</small>
+                    </span>
+                </label>
+                <label class="interface-option">
+                    <input type="radio" name="interface-mode" value="standard" checked>
+                    <span class="interface-option-content">
+                        <strong>Standart Arayüz</strong>
+                        <small>Şu an kullanılan görünüm.</small>
+                    </span>
+                </label>
+            </div>
+        </div>
+
         <button class="btn" id="save-settings-btn"><i class="fas fa-check-circle"></i> Kaydet ve Dön</button>
         <button class="btn btn-outline" id="back-to-app-btn" style="margin-top: 10px;">İptal</button>
         
@@ -384,15 +611,15 @@
                 <div class="schedule-summary">
                     <div class="summary-card">
                         <span>Plan</span>
-                        <strong>7 Gün</strong>
+                        <strong id="schedule-summary-total">0 sa</strong>
                     </div>
                     <div class="summary-card">
-                        <span>Alan</span>
-                        <strong>5 + 3 Satır</strong>
+                        <span>Ek Alan</span>
+                        <strong id="schedule-summary-extra">0 Açık</strong>
                     </div>
                     <div class="summary-card">
-                        <span>Çıktı</span>
-                        <strong>PNG</strong>
+                        <span>Kayıt</span>
+                        <strong id="schedule-summary-sync">Otomatik</strong>
                     </div>
                 </div>
             </div>
@@ -403,9 +630,15 @@
                         <h3>Haftalık Plan</h3>
                         <p>Ders ve süre alanlarını doldur. Gerekirse ek satır ekle.</p>
                     </div>
-                    <div class="schedule-board-badge">
-                        <i class="fas fa-image"></i>
-                        <span>PNG Çıktı</span>
+                    <div class="schedule-board-actions">
+                        <div class="schedule-status-chip" id="schedule-save-indicator">
+                            <i class="fas fa-cloud"></i>
+                            <span>Otomatik kayıt açık</span>
+                        </div>
+                        <div class="schedule-board-badge">
+                            <i class="fas fa-image"></i>
+                            <span>PNG Çıktı</span>
+                        </div>
                     </div>
                 </div>
 
@@ -413,9 +646,50 @@
             </div>
 
             <div class="schedule-actions">
+                <button class="btn btn-outline" id="open-comparison-from-schedule-btn"><i class="fas fa-chart-column"></i> Karşılaştırma</button>
                 <button class="btn" id="download-png-btn" style="background: var(--success);"><i class="fas fa-image"></i> PNG Olarak İndir</button>
                 <button class="btn btn-outline" id="close-schedule-btn">Kapat</button>
             </div>
+        </div>
+    </div>
+
+    <div class="container wide hidden" id="comparison-section">
+        <div class="comparison-shell">
+            <div class="comparison-hero">
+                <div class="comparison-heading">
+                    <h2><i class="fas fa-chart-column"></i> Plan / Gerçekleşen</h2>
+                    <p id="comparison-week-label">Haftalık görünüm</p>
+                </div>
+                <div class="comparison-summary" id="comparison-summary"></div>
+            </div>
+
+            <div class="comparison-grid" id="comparison-grid"></div>
+
+            <div class="schedule-actions">
+                <button class="btn btn-outline" id="go-schedule-from-comparison-btn"><i class="fas fa-calendar-week"></i> Ders Programı</button>
+                <button class="btn btn-outline" id="close-comparison-btn">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="notes-fab" id="notes-fab" type="button" aria-label="Notlar" title="Notlar">
+        <i class="fas fa-note-sticky"></i>
+    </button>
+
+    <div class="notes-panel" id="notes-panel">
+        <div class="notes-header">
+            <div>
+                <h3>Notlar</h3>
+                <p>Her ekranda erişilebilen hızlı not alanı.</p>
+            </div>
+            <button class="notes-close-btn" id="notes-close-btn" type="button" aria-label="Kapat">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <textarea class="notes-textarea" id="notes-textarea" placeholder="Notlarını buraya yaz"></textarea>
+        <div class="notes-footer">
+            <span class="notes-save-state" id="notes-save-state">Hazır</span>
+            <span>Buton sürüklenebilir</span>
         </div>
     </div>
 
@@ -443,166 +717,405 @@
             auth: document.getElementById('auth-section'),
             app: document.getElementById('app-section'),
             settings: document.getElementById('settings-section'),
-            schedule: document.getElementById('schedule-section')
+            schedule: document.getElementById('schedule-section'),
+            comparison: document.getElementById('comparison-section')
         };
         const timerDisplay = document.getElementById('timer');
         const currentModeLabel = document.getElementById('current-mode-label');
         const profilePanel = document.getElementById('profile-panel');
         const brilliantBadge = document.getElementById('brilliant-badge');
+        const logList = document.getElementById('log-list');
+        const scheduleGrid = document.getElementById('schedule-grid');
+        const comparisonGrid = document.getElementById('comparison-grid');
+        const comparisonSummary = document.getElementById('comparison-summary');
+        const comparisonWeekLabel = document.getElementById('comparison-week-label');
+        const scheduleSaveIndicator = document.getElementById('schedule-save-indicator');
+        const scheduleSummaryTotal = document.getElementById('schedule-summary-total');
+        const scheduleSummaryExtra = document.getElementById('schedule-summary-extra');
+        const scheduleSummarySync = document.getElementById('schedule-summary-sync');
+        const mobileInterfaceGroup = document.getElementById('mobile-interface-group');
+        const interfaceModeInputs = document.querySelectorAll('input[name="interface-mode"]');
+        const notesFab = document.getElementById('notes-fab');
+        const notesPanel = document.getElementById('notes-panel');
+        const notesCloseBtn = document.getElementById('notes-close-btn');
+        const notesTextarea = document.getElementById('notes-textarea');
+        const notesSaveState = document.getElementById('notes-save-state');
+
+        const GUEST_NOTES_STORAGE_KEY = 'odak_guest_notes';
+        const BASE_SLOT_COUNT = 5;
+        const EXTRA_SLOT_COUNT = 3;
+        const TOTAL_SLOT_COUNT = BASE_SLOT_COUNT + EXTRA_SLOT_COUNT;
+        const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 
         let currentMode = null;
         let modeStartTime = null;
         let timerInterval = null;
         let currentUserUid = null;
-        
-        // Hedef Sistemi Değişkenleri
-        let dailyStudyGoalMs = 6 * 60 * 60 * 1000; // Varsayılan 6 saat
-        let pastStudyMsToday = 0; // Bugün loglara işlenmiş ders süresi
+        let currentInterfaceMode = 'standard';
+        let dailyStudyGoalMs = 6 * 60 * 60 * 1000;
+        let pastStudyMsToday = 0;
+        let allLogsData = {};
+        let scheduleState = createEmptyScheduleState();
+        let scheduleLoaded = false;
+        let scheduleSaveTimer = null;
+        let unsubscribeLogs = null;
+        let notesLoaded = false;
+        let notesSaveTimer = null;
+        let notesOpen = false;
+        let notesDragState = { active: false, moved: false, startX: 0, startY: 0, originLeft: 0, originTop: 0 };
+
+        function emptySlot() {
+            return { subject: '', duration: '' };
+        }
+
+        function createEmptyScheduleState() {
+            return days.map(() => ({
+                extraVisibleCount: 0,
+                slots: Array.from({ length: TOTAL_SLOT_COUNT }, () => emptySlot())
+            }));
+        }
+
+        function cloneSlot(slot) {
+            return { subject: slot?.subject || '', duration: slot?.duration || '' };
+        }
+
+        function escapeHtmlAttr(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function isMobileDevice() {
+            return window.matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)').matches;
+        }
+
+        function getLocalDateKey(date = new Date()) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getWeekDates(referenceDate = new Date()) {
+            const baseDate = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate());
+            const diffToMonday = baseDate.getDay() === 0 ? -6 : 1 - baseDate.getDay();
+            const startDate = new Date(baseDate);
+            startDate.setDate(baseDate.getDate() + diffToMonday);
+
+            return Array.from({ length: 7 }, (_, index) => {
+                const current = new Date(startDate);
+                current.setDate(startDate.getDate() + index);
+                return current;
+            });
+        }
+
+        function formatWeekRangeLabel(weekDates) {
+            const startLabel = weekDates[0].toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
+            const endLabel = weekDates[6].toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
+            return `${startLabel} - ${endLabel}`;
+        }
 
         function showSection(sectionName) {
-            Object.values(sections).forEach(sec => sec.classList.add('hidden'));
+            Object.values(sections).forEach(section => section.classList.add('hidden'));
             sections[sectionName].classList.remove('hidden');
-        }
-
-        document.getElementById('login-btn').addEventListener('click', async () => {
-            const persistence = document.getElementById('remember-me').checked ? browserLocalPersistence : browserSessionPersistence;
-            try { await setPersistence(auth, persistence); await signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value); } 
-            catch (error) { alert("Hata: " + error.message); }
-        });
-
-        document.getElementById('google-login-btn').addEventListener('click', async () => {
-            try { await setPersistence(auth, browserLocalPersistence); await signInWithPopup(auth, googleProvider); } 
-            catch (error) { alert("Hata: " + error.message); }
-        });
-
-        document.getElementById('logout-btn').addEventListener('click', () => {
-            if(currentMode) endCurrentMode(); signOut(auth);
-        });
-
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                currentUserUid = user.uid;
-                loadSettings();
-                loadLogs();
-                showSection('app');
-            } else {
-                currentUserUid = null;
-                resetApp();
-                showSection('auth');
-            }
-        });
-
-        document.querySelectorAll('.mode-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const selectedMode = e.currentTarget.getAttribute('data-mode');
-                if (currentMode === selectedMode) return; 
-                if (currentMode) endCurrentMode();
-                startMode(selectedMode, e.currentTarget);
-            });
-        });
-
-        function startMode(modeName, buttonElement) {
-            currentMode = modeName;
-            modeStartTime = Date.now();
-            currentModeLabel.innerText = `${modeName} Modu Aktif`;
-            
-            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-            if(buttonElement) buttonElement.classList.add('active');
-
-            clearInterval(timerInterval);
-            timerInterval = setInterval(updateTimer, 1000);
-            updateTimer(); 
-        }
-
-        function endCurrentMode() {
-            if(!currentMode || !modeStartTime) return;
-            const durationMs = Date.now() - modeStartTime;
-            if (durationMs > 1000) saveLogToFirebase(currentMode, durationMs);
-            
-            clearInterval(timerInterval);
-            timerDisplay.innerText = "00:00:00";
-            currentMode = null; modeStartTime = null;
-            checkBrilliantGoal(); // Mod bitince loglara ekleneceği için kontrol et
-        }
-
-        function updateTimer() {
-            const diff = new Date(Date.now() - modeStartTime);
-            timerDisplay.innerText = `${String(diff.getUTCHours()).padStart(2, '0')}:${String(diff.getUTCMinutes()).padStart(2, '0')}:${String(diff.getUTCSeconds()).padStart(2, '0')}`;
-            
-            // Eğer ders modundaysak anlık olarak hedef kontrolü yap
-            if(currentMode === "Ders") checkBrilliantGoal();
+            if (sectionName === 'comparison') renderComparison();
+            if (sectionName === 'settings') updateMobileInterfaceVisibility();
+            updateNotesPanelPosition();
         }
 
         function formatDuration(ms) {
             const h = Math.floor(ms / (1000 * 60 * 60));
             const m = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
             const s = Math.floor((ms % (1000 * 60)) / 1000);
-            if(h > 0) return `${h}sa ${m}dk`;
-            if(m > 0) return `${m}dk ${s}sn`;
+            if (h > 0) return `${h}sa ${m}dk`;
+            if (m > 0) return `${m}dk ${s}sn`;
             return `${s} saniye`;
+        }
+
+        function sanitizeScheduleData(rawData) {
+            if (!rawData?.days || !Array.isArray(rawData.days)) return createEmptyScheduleState();
+
+            return days.map((_, dayIndex) => {
+                const sourceDay = rawData.days[dayIndex] || {};
+                const slots = Array.from({ length: TOTAL_SLOT_COUNT }, (_, slotIndex) => cloneSlot(sourceDay.slots?.[slotIndex]));
+                const filledExtraCount = slots
+                    .slice(BASE_SLOT_COUNT)
+                    .reduce((count, slot, extraIndex) => (slot.subject.trim() || slot.duration.trim()) ? extraIndex + 1 : count, 0);
+
+                return {
+                    extraVisibleCount: Math.min(Math.max(Number(sourceDay.extraVisibleCount || filledExtraCount || 0), filledExtraCount), EXTRA_SLOT_COUNT),
+                    slots
+                };
+            });
+        }
+
+        function serializeScheduleState() {
+            return scheduleState.map(day => ({
+                extraVisibleCount: day.extraVisibleCount,
+                slots: day.slots.map(slot => ({ subject: slot.subject, duration: slot.duration }))
+            }));
+        }
+
+        function formatMinutesLabel(minutes) {
+            const safeMinutes = Math.max(0, Math.round(minutes));
+            const hours = Math.floor(safeMinutes / 60);
+            const mins = safeMinutes % 60;
+            if (hours > 0 && mins > 0) return `${hours}sa ${mins}dk`;
+            if (hours > 0) return `${hours}sa`;
+            return `${mins}dk`;
+        }
+
+        function formatDifferenceLabel(minutes) {
+            const rounded = Math.round(minutes);
+            if (rounded === 0) return 'Dengede';
+            return `${rounded > 0 ? '+' : '-'}${formatMinutesLabel(Math.abs(rounded))}`;
+        }
+
+        function parseDurationToMinutes(value) {
+            const normalized = String(value || '').trim().toLowerCase().replace(',', '.');
+            if (!normalized) return 0;
+
+            let totalMinutes = 0;
+            let hasMatch = false;
+            let match;
+
+            const hourRegex = /(\d+(?:\.\d+)?)\s*(saat|sa|hour|hours|h)\b/g;
+            const minuteRegex = /(\d+(?:\.\d+)?)\s*(dakika|dk|min|minute|minutes|m)\b/g;
+
+            while ((match = hourRegex.exec(normalized)) !== null) {
+                totalMinutes += Number(match[1]) * 60;
+                hasMatch = true;
+            }
+
+            while ((match = minuteRegex.exec(normalized)) !== null) {
+                totalMinutes += Number(match[1]);
+                hasMatch = true;
+            }
+
+            if (hasMatch) return Math.round(totalMinutes);
+
+            const firstNumber = Number(normalized.match(/\d+(?:\.\d+)?/)?.[0] || 0);
+            if (!firstNumber) return 0;
+            return Math.round(firstNumber <= 12 ? firstNumber * 60 : firstNumber);
+        }
+
+        function getTodayActiveStudyMs() {
+            return currentMode === 'Ders' && modeStartTime ? Date.now() - modeStartTime : 0;
+        }
+
+        function getActualStudyMsForDateKey(dateKey) {
+            const total = Object.values(allLogsData[dateKey] || {}).reduce((sum, log) => {
+                if (!log || log.mode !== 'Ders') return sum;
+                return sum + (Number(log.durationMs) || 0);
+            }, 0);
+
+            return total + (dateKey === getLocalDateKey() ? getTodayActiveStudyMs() : 0);
+        }
+
+        function getPlannedMinutesForDayIndex(dayIndex) {
+            return scheduleState[dayIndex].slots.reduce((sum, slot) => sum + parseDurationToMinutes(slot.duration), 0);
+        }
+
+        function getTotalVisibleExtraCount() {
+            return scheduleState.reduce((sum, day) => sum + day.extraVisibleCount, 0);
+        }
+
+        function setCheckedInterfaceMode(mode) {
+            interfaceModeInputs.forEach(input => {
+                input.checked = input.value === mode;
+            });
+        }
+
+        function updateMobileInterfaceVisibility() {
+            mobileInterfaceGroup.classList.toggle('hidden', !isMobileDevice());
+        }
+
+        function applyInterfaceMode(mode = 'standard') {
+            currentInterfaceMode = mode;
+            document.body.classList.toggle('mobile-ui', isMobileDevice() && mode === 'mobile');
+            updateMobileInterfaceVisibility();
+            setCheckedInterfaceMode(mode);
+            updateNotesPanelPosition();
+        }
+
+        function setScheduleSaveStatus(label, state = 'idle') {
+            const indicatorText = scheduleSaveIndicator.querySelector('span');
+            scheduleSaveIndicator.classList.remove('saving', 'saved', 'error');
+            if (state !== 'idle') scheduleSaveIndicator.classList.add(state);
+            indicatorText.innerText = label;
+
+            if (state === 'saving') scheduleSummarySync.innerText = 'Kaydediliyor';
+            else if (state === 'saved') scheduleSummarySync.innerText = 'Kaydedildi';
+            else if (state === 'error') scheduleSummarySync.innerText = 'Hata';
+            else scheduleSummarySync.innerText = 'Otomatik';
+        }
+
+        function setNotesSaveStatus(label, state = 'idle') {
+            notesSaveState.classList.remove('saving', 'saved', 'error');
+            if (state !== 'idle') notesSaveState.classList.add(state);
+            notesSaveState.innerText = label;
+        }
+
+        function renderTodayLogs() {
+            const todayKey = getLocalDateKey();
+            const logsArray = Object.values(allLogsData[todayKey] || {}).sort((a, b) => (Number(b?.timestamp) || 0) - (Number(a?.timestamp) || 0));
+            pastStudyMsToday = 0;
+            logList.innerHTML = '';
+
+            if (logsArray.length === 0) {
+                logList.innerHTML = '<div class="log-item" style="justify-content:center; color: var(--text-muted);">Bugün henüz kayıt yok.</div>';
+                checkBrilliantGoal();
+                return;
+            }
+
+            logsArray.forEach(log => {
+                if (log.mode === 'Ders') pastStudyMsToday += Number(log.durationMs) || 0;
+                logList.innerHTML += `<div class="log-item">
+                    <span><i class="fas fa-check-circle" style="color:var(--text-muted); font-size:12px; margin-right:5px;"></i> ${log.mode}</span>
+                    <span class="duration">${formatDuration(Number(log.durationMs) || 0)}</span>
+                </div>`;
+            });
+
+            checkBrilliantGoal();
+        }
+
+        function detachLogsListener() {
+            if (typeof unsubscribeLogs === 'function') {
+                unsubscribeLogs();
+                unsubscribeLogs = null;
+            }
+        }
+
+        function loadLogs() {
+            if (!currentUserUid) {
+                allLogsData = {};
+                renderTodayLogs();
+                renderComparison();
+                return;
+            }
+
+            detachLogsListener();
+            unsubscribeLogs = onValue(ref(db, `users/${currentUserUid}/logs`), snapshot => {
+                allLogsData = snapshot.val() || {};
+                renderTodayLogs();
+                renderComparison();
+            });
+        }
+
+        function renderComparison() {
+            const weekDates = getWeekDates();
+            const comparisonItems = weekDates.map((date, dayIndex) => {
+                const dateKey = getLocalDateKey(date);
+                const plannedMinutes = getPlannedMinutesForDayIndex(dayIndex);
+                const actualMinutes = Math.round(getActualStudyMsForDateKey(dateKey) / (1000 * 60));
+                const completionRate = plannedMinutes > 0 ? Math.round((actualMinutes / plannedMinutes) * 100) : (actualMinutes > 0 ? 100 : 0);
+                const difference = actualMinutes - plannedMinutes;
+
+                return {
+                    dayName: days[dayIndex],
+                    dateLabel: date.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }),
+                    plannedMinutes,
+                    actualMinutes,
+                    completionRate,
+                    difference,
+                    balanceClass: difference === 0 ? 'neutral' : (difference > 0 ? 'positive' : 'negative')
+                };
+            });
+
+            const totalPlannedMinutes = comparisonItems.reduce((sum, item) => sum + item.plannedMinutes, 0);
+            const totalActualMinutes = comparisonItems.reduce((sum, item) => sum + item.actualMinutes, 0);
+            const totalCompletion = totalPlannedMinutes > 0 ? Math.round((totalActualMinutes / totalPlannedMinutes) * 100) : 0;
+
+            comparisonWeekLabel.innerText = `${formatWeekRangeLabel(weekDates)} haftası`;
+            comparisonSummary.innerHTML = `
+                <div class="summary-card">
+                    <span>Plan</span>
+                    <strong>${formatMinutesLabel(totalPlannedMinutes)}</strong>
+                </div>
+                <div class="summary-card">
+                    <span>Gerçekleşen</span>
+                    <strong>${formatMinutesLabel(totalActualMinutes)}</strong>
+                </div>
+                <div class="summary-card">
+                    <span>Tamamlanma</span>
+                    <strong>%${Math.max(totalCompletion, 0)}</strong>
+                </div>`;
+
+            comparisonGrid.innerHTML = comparisonItems.map(item => `
+                <article class="comparison-card">
+                    <div class="comparison-card-head">
+                        <div>
+                            <strong>${item.dayName}</strong>
+                            <span>${item.dateLabel}</span>
+                        </div>
+                        <div class="comparison-balance ${item.balanceClass}">${formatDifferenceLabel(item.difference)}</div>
+                    </div>
+                    <div class="comparison-metrics">
+                        <div class="comparison-metric-row">
+                            <span>Planlanan</span>
+                            <strong>${formatMinutesLabel(item.plannedMinutes)}</strong>
+                        </div>
+                        <div class="comparison-metric-row">
+                            <span>Gerçekleşen</span>
+                            <strong>${formatMinutesLabel(item.actualMinutes)}</strong>
+                        </div>
+                    </div>
+                    <div class="comparison-progress-wrap">
+                        <div class="comparison-progress-meta">
+                            <span>İlerleme</span>
+                            <strong>%${Math.max(item.completionRate, 0)}</strong>
+                        </div>
+                        <div class="comparison-progress">
+                            <span style="width: ${Math.min(Math.max(item.completionRate, 0), 100)}%;"></span>
+                        </div>
+                    </div>
+                </article>`).join('');
         }
 
         function saveLogToFirebase(mode, durationMs) {
             if (!currentUserUid) return;
-            const today = new Date().toISOString().split('T')[0];
-            push(ref(db, `users/${currentUserUid}/logs/${today}`), {
-                mode: mode, durationMs: durationMs, timestamp: serverTimestamp()
+            const todayKey = getLocalDateKey();
+            push(ref(db, `users/${currentUserUid}/logs/${todayKey}`), {
+                mode,
+                durationMs,
+                timestamp: serverTimestamp()
             });
         }
 
-        function loadLogs() {
-            if (!currentUserUid) return;
-            const today = new Date().toISOString().split('T')[0];
-            onValue(ref(db, `users/${currentUserUid}/logs/${today}`), (snapshot) => {
-                const logList = document.getElementById('log-list');
-                logList.innerHTML = '';
-                pastStudyMsToday = 0; // Sıfırla ve yeniden hesapla
-
-                if (snapshot.exists()) {
-                    const logsArray = Object.values(snapshot.val()).sort((a, b) => b.timestamp - a.timestamp);
-                    logsArray.forEach(log => {
-                        if(log.mode === "Ders") pastStudyMsToday += log.durationMs; // Bugünün loglanmış ders süresini topla
-                        
-                        logList.innerHTML += `<div class="log-item">
-                            <span><i class="fas fa-check-circle" style="color:var(--text-muted); font-size:12px; margin-right:5px;"></i> ${log.mode}</span>
-                            <span class="duration">${formatDuration(log.durationMs)}</span>
-                        </div>`;
-                    });
-                } else {
-                    logList.innerHTML = '<div class="log-item" style="justify-content:center; color: var(--text-muted);">Bugün henüz kayıt yok.</div>';
-                }
-                checkBrilliantGoal(); // Loglar yüklenince hedefi kontrol et
-            });
-        }
-
-        // --- BRILLIANT HEDEF KONTROLÜ ---
         function checkBrilliantGoal() {
             let totalDersMs = pastStudyMsToday;
-            if(currentMode === "Ders" && modeStartTime) {
-                totalDersMs += (Date.now() - modeStartTime); // Aktif ders süresini de ekle
-            }
-            
-            if(totalDersMs >= dailyStudyGoalMs && dailyStudyGoalMs > 0) {
-                brilliantBadge.classList.remove('hidden');
-            } else {
-                brilliantBadge.classList.add('hidden');
-            }
+            if (currentMode === 'Ders' && modeStartTime) totalDersMs += Date.now() - modeStartTime;
+
+            if (totalDersMs >= dailyStudyGoalMs && dailyStudyGoalMs > 0) brilliantBadge.classList.remove('hidden');
+            else brilliantBadge.classList.add('hidden');
         }
 
         async function loadSettings() {
-            if(!currentUserUid) return;
+            if (!currentUserUid) return;
             const snapshot = await get(ref(db, `users/${currentUserUid}/settings`));
             let settings = snapshot.val();
-            
-            if(!settings) settings = { username: auth.currentUser.displayName || "Kullanıcı", avatar: "👨‍🎓", glowEnabled: true, glowColor: "#3b82f6", studyGoalHours: 6 };
+
+            if (!settings) {
+                settings = {
+                    username: auth.currentUser.displayName || 'Kullanıcı',
+                    avatar: '👨‍🎓',
+                    glowEnabled: true,
+                    glowColor: '#3b82f6',
+                    studyGoalHours: 6,
+                    interfaceMode: 'standard'
+                };
+            }
 
             dailyStudyGoalMs = (settings.studyGoalHours || 6) * 60 * 60 * 1000;
 
             document.getElementById('user-display-name').innerText = settings.username;
             document.getElementById('user-avatar-display').innerText = settings.avatar;
             document.documentElement.style.setProperty('--profile-glow', hexToRgba(settings.glowColor, 0.7));
-            
-            if(settings.glowEnabled) profilePanel.classList.add('glow-active');
+
+            if (settings.glowEnabled) profilePanel.classList.add('glow-active');
             else profilePanel.classList.remove('glow-active');
 
             document.getElementById('set-username').value = settings.username;
@@ -610,101 +1123,500 @@
             document.getElementById('set-study-goal').value = settings.studyGoalHours || 6;
             document.getElementById('set-glow-enabled').checked = settings.glowEnabled;
             document.getElementById('set-glow-color').value = settings.glowColor;
-            
+
+            applyInterfaceMode(settings.interfaceMode || 'standard');
             checkBrilliantGoal();
         }
 
-        document.getElementById('save-settings-btn').addEventListener('click', async () => {
-            const newSettings = {
-                username: document.getElementById('set-username').value || "Kullanıcı",
-                avatar: document.getElementById('set-avatar').value,
-                studyGoalHours: parseFloat(document.getElementById('set-study-goal').value) || 6,
-                glowEnabled: document.getElementById('set-glow-enabled').checked,
-                glowColor: document.getElementById('set-glow-color').value
-            };
-            await set(ref(db, `users/${currentUserUid}/settings`), newSettings);
-            loadSettings(); 
-            showSection('app');
-        });
-
         function hexToRgba(hex, alpha) {
-            const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
             return `rgba(${r}, ${g}, ${b}, ${alpha})`;
         }
 
-        document.getElementById('settings-btn').addEventListener('click', () => showSection('settings'));
-        document.getElementById('back-to-app-btn').addEventListener('click', () => showSection('app'));
+        function getSelectedInterfaceMode() {
+            return document.querySelector('input[name="interface-mode"]:checked')?.value || currentInterfaceMode || 'standard';
+        }
+
+        function startMode(modeName, buttonElement) {
+            currentMode = modeName;
+            modeStartTime = Date.now();
+            currentModeLabel.innerText = `${modeName} Modu Aktif`;
+
+            document.querySelectorAll('.mode-btn').forEach(button => button.classList.remove('active'));
+            if (buttonElement) buttonElement.classList.add('active');
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+            updateTimer();
+        }
+
+        function endCurrentMode() {
+            if (!currentMode || !modeStartTime) return;
+
+            const endedMode = currentMode;
+            const durationMs = Date.now() - modeStartTime;
+            if (durationMs > 1000) {
+                saveLogToFirebase(endedMode, durationMs);
+                if (endedMode === 'Ders') pastStudyMsToday += durationMs;
+            }
+
+            clearInterval(timerInterval);
+            timerDisplay.innerText = '00:00:00';
+            currentMode = null;
+            modeStartTime = null;
+            checkBrilliantGoal();
+            renderComparison();
+        }
+
+        function updateTimer() {
+            const diff = new Date(Date.now() - modeStartTime);
+            timerDisplay.innerText = `${String(diff.getUTCHours()).padStart(2, '0')}:${String(diff.getUTCMinutes()).padStart(2, '0')}:${String(diff.getUTCSeconds()).padStart(2, '0')}`;
+
+            if (currentMode === 'Ders') {
+                checkBrilliantGoal();
+                if (!sections.comparison.classList.contains('hidden')) renderComparison();
+            }
+        }
+
+        async function loadNotes() {
+            notesLoaded = false;
+            const guestDraft = localStorage.getItem(GUEST_NOTES_STORAGE_KEY) || '';
+
+            if (!currentUserUid) {
+                notesTextarea.value = guestDraft;
+                setNotesSaveStatus(guestDraft ? 'Yerel not' : 'Hazır', guestDraft ? 'saved' : 'idle');
+                notesLoaded = true;
+                return;
+            }
+
+            try {
+                const snapshot = await get(ref(db, `users/${currentUserUid}/notes/panel`));
+                const remoteText = snapshot.val()?.text ?? '';
+                const noteText = remoteText || guestDraft;
+                notesTextarea.value = noteText;
+                notesLoaded = true;
+
+                if (!snapshot.exists() && guestDraft) queueNotesSave();
+                else setNotesSaveStatus('Kaydedildi', 'saved');
+            } catch (error) {
+                notesTextarea.value = guestDraft;
+                notesLoaded = true;
+                setNotesSaveStatus('Not yüklenemedi', 'error');
+            }
+        }
+
+        function queueNotesSave() {
+            if (!notesLoaded) return;
+
+            const text = notesTextarea.value;
+            if (!currentUserUid) {
+                localStorage.setItem(GUEST_NOTES_STORAGE_KEY, text);
+                setNotesSaveStatus(text ? 'Yerel not' : 'Hazır', text ? 'saved' : 'idle');
+                return;
+            }
+
+            setNotesSaveStatus('Kaydediliyor...', 'saving');
+            clearTimeout(notesSaveTimer);
+            notesSaveTimer = setTimeout(saveNotesData, 450);
+        }
+
+        async function saveNotesData() {
+            if (!currentUserUid) return;
+
+            try {
+                const text = notesTextarea.value;
+                await set(ref(db, `users/${currentUserUid}/notes/panel`), {
+                    text,
+                    updatedAt: serverTimestamp()
+                });
+                localStorage.setItem(GUEST_NOTES_STORAGE_KEY, text);
+                setNotesSaveStatus(text ? 'Kaydedildi' : 'Boş not', text ? 'saved' : 'idle');
+            } catch (error) {
+                setNotesSaveStatus('Not kaydedilemedi', 'error');
+            }
+        }
+
+        function clamp(value, min, max) {
+            return Math.min(Math.max(value, min), max);
+        }
+
+        function updateNotesPanelPosition() {
+            const buttonRect = notesFab.getBoundingClientRect();
+            const panelRect = notesPanel.getBoundingClientRect();
+            const maxLeft = Math.max(12, window.innerWidth - panelRect.width - 12);
+            const maxTop = Math.max(12, window.innerHeight - panelRect.height - 12);
+
+            let left = clamp(buttonRect.right - panelRect.width, 12, maxLeft);
+            let top = buttonRect.top - panelRect.height - 12;
+
+            if (top < 12) top = buttonRect.bottom + 12;
+            top = clamp(top, 12, maxTop);
+
+            notesPanel.style.left = `${left}px`;
+            notesPanel.style.top = `${top}px`;
+        }
+
+        function setNotesFabPosition(left, top) {
+            const fabRect = notesFab.getBoundingClientRect();
+            const maxLeft = Math.max(12, window.innerWidth - fabRect.width - 12);
+            const maxTop = Math.max(12, window.innerHeight - fabRect.height - 12);
+
+            notesFab.style.left = `${clamp(left, 12, maxLeft)}px`;
+            notesFab.style.top = `${clamp(top, 12, maxTop)}px`;
+            notesFab.style.right = 'auto';
+            notesFab.style.bottom = 'auto';
+
+            localStorage.setItem('odak_notes_fab_position', JSON.stringify({
+                left: parseFloat(notesFab.style.left),
+                top: parseFloat(notesFab.style.top)
+            }));
+
+            updateNotesPanelPosition();
+        }
+
+        function restoreNotesFabPosition() {
+            const savedPosition = localStorage.getItem('odak_notes_fab_position');
+            if (!savedPosition) return;
+
+            try {
+                const parsed = JSON.parse(savedPosition);
+                if (typeof parsed.left === 'number' && typeof parsed.top === 'number') {
+                    setNotesFabPosition(parsed.left, parsed.top);
+                }
+            } catch (error) {
+                localStorage.removeItem('odak_notes_fab_position');
+            }
+        }
+
+        function toggleNotesPanel(forceState) {
+            notesOpen = typeof forceState === 'boolean' ? forceState : !notesOpen;
+            notesPanel.classList.toggle('open', notesOpen);
+            if (notesOpen) {
+                updateNotesPanelPosition();
+                notesTextarea.focus();
+            }
+        }
 
         function resetApp() {
             clearInterval(timerInterval);
-            currentMode = null; modeStartTime = null; pastStudyMsToday = 0;
-            timerDisplay.innerText = "00:00:00";
-            document.getElementById('current-mode-label').innerText = "Mod Bekleniyor...";
-            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            clearTimeout(scheduleSaveTimer);
+            clearTimeout(notesSaveTimer);
+            detachLogsListener();
+
+            currentMode = null;
+            modeStartTime = null;
+            pastStudyMsToday = 0;
+            allLogsData = {};
+            scheduleLoaded = false;
+            scheduleState = createEmptyScheduleState();
+
+            timerDisplay.innerText = '00:00:00';
+            currentModeLabel.innerText = 'Mod Bekleniyor...';
+            document.querySelectorAll('.mode-btn').forEach(button => button.classList.remove('active'));
             profilePanel.classList.remove('glow-active');
             brilliantBadge.classList.add('hidden');
+            logList.innerHTML = '<div class="log-item" style="justify-content:center; color: var(--text-muted);">Bugün henüz kayıt yok.</div>';
+
+            renderScheduleGrid();
+            renderComparison();
+            setScheduleSaveStatus('Otomatik kayıt kapalı');
+            applyInterfaceMode('standard');
         }
 
-        // --- DERS PROGRAMI (MOBİL / MASAÜSTÜ AKILLI GRID) ---
-        const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-        const scheduleGrid = document.getElementById('schedule-grid');
-        
-        days.forEach((day, index) => {
-            let col = document.createElement('div');
-            col.className = 'day-col';
-            let html = `
-                <div class="day-header">
-                    <div class="day-chip">${String(index + 1).padStart(2, '0')}</div>
-                    <div>
-                        <div class="day-title">${day}</div>
-                        <div class="day-note">Ders planı</div>
+        function renderScheduleSummary() {
+            const totalMinutes = scheduleState.reduce((sum, _, dayIndex) => sum + getPlannedMinutesForDayIndex(dayIndex), 0);
+            scheduleSummaryTotal.innerText = formatMinutesLabel(totalMinutes);
+            scheduleSummaryExtra.innerText = `${getTotalVisibleExtraCount()} Açık`;
+        }
+
+        function buildScheduleSlot(dayIndex, slotIndex, isExtra = false) {
+            const slot = scheduleState[dayIndex].slots[slotIndex];
+            const actionMarkup = isExtra
+                ? `<button type="button" class="slot-remove-btn" data-day-index="${dayIndex}" data-slot-index="${slotIndex}" title="Alanı kapat"><i class="fas fa-minus"></i></button>`
+                : '<span class="slot-action-placeholder"></span>';
+
+            return `
+                <div class="slot ${isExtra ? 'slot-extra' : ''}">
+                    <span class="slot-order">${String(slotIndex + 1).padStart(2, '0')}</span>
+                    <div class="slot-field slot-subject">
+                        <input type="text" data-day-index="${dayIndex}" data-slot-index="${slotIndex}" data-field="subject" placeholder="${isExtra ? 'Ek ders' : 'Ders adı'}" value="${escapeHtmlAttr(slot.subject)}">
                     </div>
-                </div>
-                <div class="slot-labels">
-                    <span>#</span>
-                    <span>Ders</span>
-                    <span>Süre</span>
+                    <div class="slot-field slot-duration">
+                        <input type="text" data-day-index="${dayIndex}" data-slot-index="${slotIndex}" data-field="duration" placeholder="${isExtra ? '1 sa' : '2 sa'}" value="${escapeHtmlAttr(slot.duration)}">
+                    </div>
+                    ${actionMarkup}
                 </div>`;
-            
-            for(let i=0; i<5; i++) {
-                html += `
-                    <div class="slot">
-                        <span class="slot-order">${String(i + 1).padStart(2, '0')}</span>
-                        <div class="slot-field slot-subject"><input type="text" placeholder="Ders adı"></div>
-                        <div class="slot-field slot-duration"><input type="text" placeholder="2 sa"></div>
+        }
+
+        function renderScheduleGrid() {
+            scheduleGrid.innerHTML = days.map((day, dayIndex) => {
+                const baseRows = Array.from({ length: BASE_SLOT_COUNT }, (_, slotIndex) => buildScheduleSlot(dayIndex, slotIndex)).join('');
+                const extraRows = Array.from({ length: scheduleState[dayIndex].extraVisibleCount }, (_, extraIndex) => {
+                    return buildScheduleSlot(dayIndex, BASE_SLOT_COUNT + extraIndex, true);
+                }).join('');
+
+                return `
+                    <div class="day-col" data-day-index="${dayIndex}">
+                        <div class="day-header">
+                            <div class="day-chip">${String(dayIndex + 1).padStart(2, '0')}</div>
+                            <div>
+                                <div class="day-title">${day}</div>
+                                <div class="day-note">Ders planı</div>
+                            </div>
+                        </div>
+                        <div class="slot-labels">
+                            <span>#</span>
+                            <span>Ders</span>
+                            <span>Süre</span>
+                            <span></span>
+                        </div>
+                        ${baseRows}
+                        ${extraRows}
+                        ${scheduleState[dayIndex].extraVisibleCount < EXTRA_SLOT_COUNT ? `<button type="button" class="show-extra-btn" data-day-index="${dayIndex}">+ Ek ders satırı ekle</button>` : ''}
                     </div>`;
+            }).join('');
+
+            renderScheduleSummary();
+        }
+
+        function addExtraSlot(dayIndex) {
+            const day = scheduleState[dayIndex];
+            if (day.extraVisibleCount >= EXTRA_SLOT_COUNT) return;
+            day.extraVisibleCount += 1;
+            renderScheduleGrid();
+            renderComparison();
+            queueScheduleSave();
+        }
+
+        function removeExtraSlot(dayIndex, slotIndex) {
+            const day = scheduleState[dayIndex];
+            if (slotIndex < BASE_SLOT_COUNT || day.extraVisibleCount <= 0) return;
+
+            const lastVisibleSlotIndex = BASE_SLOT_COUNT + day.extraVisibleCount - 1;
+            for (let currentIndex = slotIndex; currentIndex < lastVisibleSlotIndex; currentIndex += 1) {
+                day.slots[currentIndex] = cloneSlot(day.slots[currentIndex + 1]);
             }
-            for(let i=0; i<3; i++) {
-                html += `
-                    <div class="slot extra-slot">
-                        <span class="slot-order">${String(i + 6).padStart(2, '0')}</span>
-                        <div class="slot-field slot-subject"><input type="text" placeholder="Ek ders"></div>
-                        <div class="slot-field slot-duration"><input type="text" placeholder="1 sa"></div>
-                    </div>`;
+
+            day.slots[lastVisibleSlotIndex] = emptySlot();
+            day.extraVisibleCount -= 1;
+
+            renderScheduleGrid();
+            renderComparison();
+            queueScheduleSave();
+        }
+
+        function queueScheduleSave() {
+            if (!scheduleLoaded) return;
+            if (!currentUserUid) {
+                setScheduleSaveStatus('Girişten sonra kaydedilir');
+                return;
             }
-            html += `<button class="show-extra-btn">+ Ek ders satırı ekle</button>`;
-            col.innerHTML = html;
-            scheduleGrid.appendChild(col);
+
+            setScheduleSaveStatus('Kaydediliyor...', 'saving');
+            clearTimeout(scheduleSaveTimer);
+            scheduleSaveTimer = setTimeout(saveScheduleData, 500);
+        }
+
+        async function saveScheduleData() {
+            if (!currentUserUid) return;
+
+            try {
+                await set(ref(db, `users/${currentUserUid}/schedule`), {
+                    days: serializeScheduleState(),
+                    updatedAt: serverTimestamp()
+                });
+                setScheduleSaveStatus('Kaydedildi', 'saved');
+            } catch (error) {
+                setScheduleSaveStatus('Kayıt hatası', 'error');
+            }
+        }
+
+        async function loadScheduleData() {
+            scheduleLoaded = false;
+
+            if (!currentUserUid) {
+                scheduleState = createEmptyScheduleState();
+                renderScheduleGrid();
+                setScheduleSaveStatus('Otomatik kayıt kapalı');
+                scheduleLoaded = true;
+                return;
+            }
+
+            try {
+                const snapshot = await get(ref(db, `users/${currentUserUid}/schedule`));
+                scheduleState = sanitizeScheduleData(snapshot.val());
+                setScheduleSaveStatus('Otomatik kayıt açık');
+            } catch (error) {
+                scheduleState = createEmptyScheduleState();
+                setScheduleSaveStatus('Program yüklenemedi', 'error');
+            }
+
+            renderScheduleGrid();
+            renderComparison();
+            scheduleLoaded = true;
+        }
+
+        document.getElementById('login-btn').addEventListener('click', async () => {
+            const persistence = document.getElementById('remember-me').checked ? browserLocalPersistence : browserSessionPersistence;
+            try {
+                await setPersistence(auth, persistence);
+                await signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value);
+            } catch (error) {
+                alert(`Hata: ${error.message}`);
+            }
         });
 
-        document.querySelectorAll('.show-extra-btn').forEach(btn => {
-            let clickCount = 0;
-            btn.addEventListener('click', (e) => {
-                const extras = e.target.parentElement.querySelectorAll('.extra-slot');
-                if (clickCount < 3) { extras[clickCount].style.display = 'grid'; clickCount++; }
-                if (clickCount === 3) e.target.style.display = 'none'; 
+        document.getElementById('google-login-btn').addEventListener('click', async () => {
+            try {
+                await setPersistence(auth, browserLocalPersistence);
+                await signInWithPopup(auth, googleProvider);
+            } catch (error) {
+                alert(`Hata: ${error.message}`);
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            if (currentMode) endCurrentMode();
+            signOut(auth);
+        });
+
+        onAuthStateChanged(auth, async user => {
+            if (user) {
+                currentUserUid = user.uid;
+                showSection('app');
+                await Promise.all([loadSettings(), loadScheduleData(), loadNotes()]);
+                loadLogs();
+                renderComparison();
+            } else {
+                currentUserUid = null;
+                resetApp();
+                await loadNotes();
+                showSection('auth');
+            }
+        });
+
+        document.querySelectorAll('.mode-btn').forEach(button => {
+            button.addEventListener('click', event => {
+                const selectedMode = event.currentTarget.getAttribute('data-mode');
+                if (currentMode === selectedMode) return;
+                if (currentMode) endCurrentMode();
+                startMode(selectedMode, event.currentTarget);
             });
         });
 
+        document.getElementById('save-settings-btn').addEventListener('click', async () => {
+            const newSettings = {
+                username: document.getElementById('set-username').value || 'Kullanıcı',
+                avatar: document.getElementById('set-avatar').value,
+                studyGoalHours: parseFloat(document.getElementById('set-study-goal').value) || 6,
+                glowEnabled: document.getElementById('set-glow-enabled').checked,
+                glowColor: document.getElementById('set-glow-color').value,
+                interfaceMode: getSelectedInterfaceMode()
+            };
+
+            await set(ref(db, `users/${currentUserUid}/settings`), newSettings);
+            await loadSettings();
+            showSection('app');
+        });
+
+        document.getElementById('settings-btn').addEventListener('click', async () => {
+            if (currentUserUid) await loadSettings();
+            showSection('settings');
+        });
+
+        document.getElementById('back-to-app-btn').addEventListener('click', () => showSection('app'));
         document.getElementById('open-schedule-btn').addEventListener('click', () => showSection('schedule'));
         document.getElementById('close-schedule-btn').addEventListener('click', () => showSection('app'));
+        document.getElementById('open-comparison-btn').addEventListener('click', () => showSection('comparison'));
+        document.getElementById('open-comparison-from-schedule-btn').addEventListener('click', () => showSection('comparison'));
+        document.getElementById('close-comparison-btn').addEventListener('click', () => showSection('app'));
+        document.getElementById('go-schedule-from-comparison-btn').addEventListener('click', () => showSection('schedule'));
 
-        // PNG İNDİRME: Mobilde bile olsan masaüstü genişliğinde çıktı alır
+        scheduleGrid.addEventListener('input', event => {
+            const input = event.target.closest('input[data-day-index]');
+            if (!input) return;
+
+            const dayIndex = Number(input.dataset.dayIndex);
+            const slotIndex = Number(input.dataset.slotIndex);
+            const field = input.dataset.field;
+
+            scheduleState[dayIndex].slots[slotIndex][field] = input.value;
+            renderScheduleSummary();
+            renderComparison();
+            queueScheduleSave();
+        });
+
+        scheduleGrid.addEventListener('click', event => {
+            const addButton = event.target.closest('.show-extra-btn');
+            if (addButton) {
+                addExtraSlot(Number(addButton.dataset.dayIndex));
+                return;
+            }
+
+            const removeButton = event.target.closest('.slot-remove-btn');
+            if (removeButton) {
+                removeExtraSlot(Number(removeButton.dataset.dayIndex), Number(removeButton.dataset.slotIndex));
+            }
+        });
+
+        notesTextarea.addEventListener('input', () => {
+            queueNotesSave();
+        });
+
+        notesCloseBtn.addEventListener('click', () => toggleNotesPanel(false));
+
+        notesFab.addEventListener('pointerdown', event => {
+            const rect = notesFab.getBoundingClientRect();
+            notesDragState = {
+                active: true,
+                moved: false,
+                startX: event.clientX,
+                startY: event.clientY,
+                originLeft: rect.left,
+                originTop: rect.top
+            };
+            notesFab.setPointerCapture(event.pointerId);
+        });
+
+        notesFab.addEventListener('pointermove', event => {
+            if (!notesDragState.active) return;
+
+            const deltaX = event.clientX - notesDragState.startX;
+            const deltaY = event.clientY - notesDragState.startY;
+            if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) notesDragState.moved = true;
+            if (!notesDragState.moved) return;
+            setNotesFabPosition(notesDragState.originLeft + deltaX, notesDragState.originTop + deltaY);
+        });
+
+        notesFab.addEventListener('pointerup', event => {
+            if (!notesDragState.active) return;
+            if (notesFab.hasPointerCapture?.(event.pointerId)) notesFab.releasePointerCapture(event.pointerId);
+            const shouldToggle = !notesDragState.moved;
+            notesDragState.active = false;
+            if (shouldToggle) toggleNotesPanel();
+        });
+
+        notesFab.addEventListener('pointercancel', () => {
+            notesDragState.active = false;
+            notesDragState.moved = false;
+        });
+
+        window.addEventListener('resize', () => {
+            applyInterfaceMode(currentInterfaceMode);
+            updateNotesPanelPosition();
+        });
+
+        renderScheduleGrid();
+        renderComparison();
+        restoreNotesFabPosition();
+        updateNotesPanelPosition();
+
         document.getElementById('download-png-btn').addEventListener('click', () => {
             const btn = document.getElementById('download-png-btn');
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Hazırlanıyor...';
-            
-            // Çıktı için geçici olarak masaüstü görünümünü zorla
+
             scheduleGrid.classList.add('force-desktop');
             const element = document.getElementById('schedule-export-area');
 
@@ -715,16 +1627,15 @@
                 }).then(canvas => {
                     const link = document.createElement('a');
                     link.download = 'Odak-Ders-Programi.png';
-                    link.href = canvas.toDataURL("image/png");
+                    link.href = canvas.toDataURL('image/png');
                     link.click();
                 }).catch(() => {
                     alert('PNG çıktısı hazırlanırken bir hata oluştu. Lütfen tekrar dene.');
                 }).finally(() => {
-                    // İşlem bitince gridi normal mobil/masaüstü haline geri döndür
                     scheduleGrid.classList.remove('force-desktop');
                     btn.innerHTML = '<i class="fas fa-image"></i> PNG Olarak İndir';
                 });
-            }, 300); // DOM'un genişlemeye tepki vermesi için kısa bir gecikme
+            }, 300);
         });
 
     </script>
