@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
@@ -224,8 +224,9 @@
         .day-title { font-weight: 600; font-size: 1rem; color: white; }
         .day-note { color: var(--text-muted); font-size: 0.74rem; margin-top: 2px; }
 
+        .slot-block { display: grid; gap: 8px; margin-bottom: 8px; }
         .slot-labels, .slot {
-            display: grid; grid-template-columns: 34px minmax(0, 1fr) 78px 30px;
+            display: grid; grid-template-columns: 34px minmax(0, 1fr) 78px 68px;
             gap: 8px; align-items: center;
         }
         .slot-labels {
@@ -233,7 +234,6 @@
             text-transform: uppercase; letter-spacing: 0.08em;
         }
         .slot-labels span:first-child, .slot-labels span:last-child { text-align: center; }
-        .slot { margin-bottom: 8px; }
         .slot-order {
             width: 34px; height: 40px; border-radius: 12px;
             display: grid; place-items: center; background: rgba(148, 163, 184, 0.1);
@@ -253,14 +253,49 @@
         }
         .slot-duration input { text-align: center; font-weight: 600; }
         .slot input::placeholder { color: rgba(148, 163, 184, 0.58); font-size: 0.76rem; }
+        .slot-tools {
+            display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+        }
         .slot-action-placeholder { width: 30px; height: 30px; }
-        .slot-remove-btn {
+        .slot-note-btn, .slot-remove-btn {
             width: 30px; height: 30px; border-radius: 10px; border: 1px solid rgba(248, 113, 113, 0.22);
-            background: rgba(239, 68, 68, 0.1); color: #fda4af; cursor: pointer;
+            cursor: pointer;
             display: inline-flex; align-items: center; justify-content: center; transition: 0.2s;
+        }
+        .slot-note-btn {
+            background: rgba(59, 130, 246, 0.12); color: #bfdbfe; border-color: rgba(96, 165, 250, 0.24);
+        }
+        .slot-note-btn.filled {
+            background: rgba(16, 185, 129, 0.12); color: #bbf7d0; border-color: rgba(74, 222, 128, 0.24);
+        }
+        .slot-note-btn.active {
+            background: rgba(59, 130, 246, 0.22); color: white; border-color: rgba(147, 197, 253, 0.48);
+        }
+        .slot-note-btn:hover {
+            background: rgba(59, 130, 246, 0.2); color: white; border-color: rgba(147, 197, 253, 0.48);
+        }
+        .slot-remove-btn {
+            background: rgba(239, 68, 68, 0.1); color: #fda4af;
         }
         .slot-remove-btn:hover {
             background: rgba(239, 68, 68, 0.18); color: white; border-color: rgba(248, 113, 113, 0.42);
+        }
+        .slot-note-panel {
+            display: none; padding: 12px; border-radius: 16px;
+            background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .slot-note-panel.open { display: block; }
+        .slot-note-meta {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px;
+        }
+        .slot-note-panel textarea {
+            width: 100%; min-height: 86px; resize: vertical; border-radius: 14px; padding: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(2, 6, 23, 0.42);
+            color: white; outline: none; line-height: 1.55;
+        }
+        .slot-note-panel textarea:focus {
+            border-color: rgba(96, 165, 250, 0.9); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
         }
 
         .extra-slot { display: none; }
@@ -401,77 +436,405 @@
             .schedule-grid:not(.force-desktop) { grid-template-columns: 1fr; }
             .comparison-grid { grid-template-columns: 1fr; }
             #schedule-export-area { padding: 20px; border-radius: 22px; }
-            .slot-labels, .slot { grid-template-columns: 30px minmax(0, 1fr) 72px 28px; gap: 6px; }
+            .slot-labels, .slot { grid-template-columns: 30px minmax(0, 1fr) 72px 72px; gap: 6px; }
             .slot-order { width: 30px; }
             .slot input { padding: 0 10px; }
             .day-chip { width: 38px; height: 38px; border-radius: 12px; }
             .notes-footer { flex-direction: column; align-items: flex-start; }
         }
 
+        .mobile-dock {
+            position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom));
+            transform: translateX(-50%); width: min(420px, calc(100vw - 20px)); display: none;
+            align-items: center; gap: 8px; padding: 8px;
+            border-radius: 28px; border: 1px solid rgba(148, 163, 184, 0.14);
+            background: rgba(7, 13, 24, 0.88); backdrop-filter: blur(22px);
+            box-shadow: 0 22px 44px rgba(2, 8, 23, 0.42); z-index: 2500;
+        }
+        .mobile-dock-btn {
+            flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text-muted);
+            cursor: pointer; border-radius: 20px; padding: 10px 6px;
+            display: grid; place-items: center; gap: 4px; transition: 0.2s;
+            font-size: 0.68rem; font-weight: 600;
+        }
+        .mobile-dock-btn i { font-size: 1rem; }
+        .mobile-dock-btn.active {
+            color: white; background: linear-gradient(180deg, rgba(59, 130, 246, 0.28), rgba(29, 78, 216, 0.42));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 22px rgba(37, 99, 235, 0.2);
+        }
+        .mobile-dock-btn.notes-active {
+            color: #fef3c7; background: linear-gradient(180deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.34));
+        }
+        .mobile-dock-btn span { white-space: nowrap; }
+
         /* PNG çıktısı alınırken tabloyu masaüstü görünümüne sokma sınıfı */
         .force-desktop { grid-template-columns: repeat(7, 1fr) !important; width: 1500px !important; gap: 16px; }
+        .capture-host {
+            position: fixed; left: -10000px; top: 0; width: 0; height: 0;
+            overflow: hidden; opacity: 0; pointer-events: none; z-index: -1;
+        }
+        .schedule-export-render {
+            width: 1640px; padding: 28px; border-radius: 32px;
+            background:
+                radial-gradient(circle at top, rgba(59, 130, 246, 0.18), transparent 28%),
+                linear-gradient(180deg, #0f172a 0%, #0a1223 100%);
+            color: white; border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 28px 60px rgba(2, 6, 23, 0.32);
+        }
+        .schedule-export-top {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 24px; margin-bottom: 24px; padding-bottom: 20px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .schedule-export-brand {
+            display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px;
+            padding: 7px 12px; border-radius: 999px;
+            background: rgba(59, 130, 246, 0.14); color: #bfdbfe;
+            border: 1px solid rgba(96, 165, 250, 0.24);
+            font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .schedule-export-title {
+            font-size: 2rem; line-height: 1.1; margin-bottom: 10px; font-weight: 700;
+        }
+        .schedule-export-subtitle {
+            max-width: 720px; color: #cbd5e1; font-size: 0.96rem; line-height: 1.65;
+        }
+        .schedule-export-summary {
+            display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr));
+            gap: 12px; min-width: 480px;
+        }
+        .schedule-export-render .schedule-grid {
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .schedule-export-render .day-col {
+            min-height: 100%;
+            padding: 16px;
+            gap: 10px;
+        }
+        .schedule-export-static-head,
+        .schedule-export-static-slot {
+            display: grid; grid-template-columns: 34px minmax(0, 1fr) 78px 42px;
+            gap: 8px; align-items: center;
+        }
+        .schedule-export-static-head {
+            padding: 0 2px 2px;
+            color: var(--text-muted); font-size: 0.68rem;
+            text-transform: uppercase; letter-spacing: 0.08em;
+        }
+        .schedule-export-static-head span:first-child,
+        .schedule-export-static-head span:last-child { text-align: center; }
+        .schedule-export-static-slot {
+            min-height: 40px;
+            padding: 8px 0;
+        }
+        .schedule-export-static-slot + .schedule-export-static-slot {
+            border-top: 1px solid rgba(148, 163, 184, 0.08);
+        }
+        .schedule-export-subject,
+        .schedule-export-duration {
+            min-height: 40px; display: flex; align-items: center;
+            padding: 0 12px; border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            background: rgba(15, 23, 42, 0.78);
+        }
+        .schedule-export-subject {
+            font-size: 0.82rem;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .schedule-export-subject.is-empty,
+        .schedule-export-duration.is-empty {
+            color: rgba(148, 163, 184, 0.72);
+        }
+        .schedule-export-duration {
+            justify-content: center; font-size: 0.8rem; font-weight: 600;
+        }
+        .schedule-export-note {
+            display: flex; justify-content: center;
+        }
+        .schedule-export-note-pill {
+            min-width: 28px; height: 28px; padding: 0 8px; border-radius: 10px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(16, 185, 129, 0.14); color: #bbf7d0;
+            border: 1px solid rgba(74, 222, 128, 0.26);
+            font-size: 0.68rem; font-weight: 700;
+        }
+        .schedule-export-note-pill.empty {
+            background: rgba(148, 163, 184, 0.08); color: rgba(148, 163, 184, 0.75);
+            border-color: rgba(148, 163, 184, 0.14);
+        }
 
         @media (max-width: 900px) {
             body.mobile-ui {
                 align-items: flex-start;
-                padding: 10px;
+                padding: 10px 10px calc(92px + env(safe-area-inset-bottom));
+                background:
+                    radial-gradient(circle at top, rgba(59, 130, 246, 0.28), transparent 28%),
+                    linear-gradient(180deg, #04111f 0%, #0a1630 48%, #07111d 100%);
             }
             body.mobile-ui .container {
                 max-width: none;
                 width: 100%;
-                padding: 20px;
-                border-radius: 26px;
-                background: rgba(15, 23, 42, 0.9);
-                border-color: rgba(96, 165, 250, 0.14);
+                padding: 22px 18px;
+                border-radius: 30px;
+                background: linear-gradient(180deg, rgba(10, 23, 43, 0.94), rgba(8, 17, 31, 0.9));
+                border-color: rgba(125, 211, 252, 0.12);
+                box-shadow: 0 22px 50px rgba(2, 8, 23, 0.38);
             }
             body.mobile-ui .container.wide { align-self: stretch; }
+            body.mobile-ui #auth-section {
+                padding-top: 26px;
+            }
+            body.mobile-ui #auth-section h2 {
+                text-align: left;
+                font-size: 1.8rem;
+                line-height: 1.15;
+                margin-bottom: 18px;
+            }
+            body.mobile-ui .auth-options {
+                flex-wrap: wrap;
+                gap: 10px;
+                row-gap: 8px;
+            }
+            body.mobile-ui .auth-options label,
+            body.mobile-ui .auth-options a {
+                font-size: 0.86rem;
+            }
             body.mobile-ui #app-section,
             body.mobile-ui #settings-section,
             body.mobile-ui #schedule-section,
             body.mobile-ui #comparison-section {
                 min-height: calc(100vh - 20px);
             }
+            body.mobile-ui header {
+                margin-bottom: 18px;
+            }
+            body.mobile-ui #app-section main {
+                display: grid;
+                gap: 16px;
+            }
             body.mobile-ui .user-panel {
-                padding: 16px;
-                border-radius: 22px;
+                padding: 18px;
+                border-radius: 28px;
+                background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.7));
+                position: relative;
+                overflow: hidden;
+            }
+            body.mobile-ui .user-panel::after {
+                content: "";
+                position: absolute;
+                width: 140px;
+                height: 140px;
+                right: -48px;
+                bottom: -56px;
+                background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 68%);
+                pointer-events: none;
             }
             body.mobile-ui .avatar {
-                font-size: 1.8rem;
-                padding: 6px 10px;
-                border-radius: 14px;
+                font-size: 1.9rem;
+                padding: 8px 11px;
+                border-radius: 18px;
+                background: rgba(255,255,255,0.08);
+            }
+            body.mobile-ui .actions-wrapper {
+                gap: 10px;
+                justify-content: flex-end;
+            }
+            body.mobile-ui .icon-btn {
+                width: 46px;
+                height: 46px;
+                border-radius: 16px;
+                background: rgba(255,255,255,0.08);
+                backdrop-filter: blur(12px);
+            }
+            body.mobile-ui .active-mode-label {
+                display: inline-flex;
+                justify-content: center;
+                margin: 0 auto;
+                padding: 8px 16px;
+                border-radius: 999px;
+                background: rgba(59, 130, 246, 0.12);
+                border: 1px solid rgba(96, 165, 250, 0.18);
             }
             body.mobile-ui .timer-display {
-                font-size: clamp(2.7rem, 12vw, 4.1rem);
-                margin: 12px 0 18px;
+                font-size: clamp(2.9rem, 13vw, 4.2rem);
+                margin: 0;
+                padding: 24px 16px;
+                border-radius: 28px;
+                background: linear-gradient(180deg, rgba(15, 23, 42, 0.76), rgba(8, 17, 31, 0.96));
+                border: 1px solid rgba(96, 165, 250, 0.14);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 18px 34px rgba(2, 8, 23, 0.32);
             }
             body.mobile-ui .mode-grid {
-                gap: 10px;
+                gap: 12px;
             }
             body.mobile-ui .mode-btn {
-                min-height: 112px;
-                border-radius: 20px;
-                padding: 16px 10px;
+                min-height: 122px;
+                border-radius: 24px;
+                padding: 18px 14px;
+                align-items: flex-start;
+                justify-content: space-between;
+                text-align: left;
+            }
+            body.mobile-ui .mode-btn i {
+                font-size: 1.55rem;
             }
             body.mobile-ui .log-section,
             body.mobile-ui #schedule-export-area {
-                border-radius: 22px;
+                border-radius: 26px;
+                background: linear-gradient(180deg, rgba(16, 26, 46, 0.92), rgba(8, 17, 31, 0.88));
+                border: 1px solid rgba(96, 165, 250, 0.08);
+            }
+            body.mobile-ui .log-item {
+                border-radius: 18px;
+                padding: 12px 14px;
             }
             body.mobile-ui .btn {
-                min-height: 50px;
-                border-radius: 16px;
+                min-height: 54px;
+                border-radius: 18px;
+                font-size: 0.98rem;
+                box-shadow: 0 14px 24px rgba(2, 8, 23, 0.24);
+            }
+            body.mobile-ui .divider {
+                letter-spacing: 0.16em;
+                color: rgba(191, 219, 254, 0.72);
+            }
+            body.mobile-ui .input-group {
+                background: rgba(10, 18, 33, 0.46);
+                border: 1px solid rgba(148, 163, 184, 0.08);
+                border-radius: 22px;
+                padding: 14px;
+            }
+            body.mobile-ui .input-group label {
+                font-size: 0.84rem;
+                color: #bfdbfe;
             }
             body.mobile-ui .input-group input,
             body.mobile-ui .input-group select {
+                min-height: 52px;
+                border-radius: 18px;
+                background: rgba(15, 23, 42, 0.64);
+            }
+            body.mobile-ui .interface-option-list {
+                gap: 12px;
+            }
+            body.mobile-ui .interface-option {
+                border-radius: 20px;
+                padding: 14px;
+                background: rgba(15, 23, 42, 0.54);
+                border-color: rgba(148, 163, 184, 0.14);
+            }
+            body.mobile-ui #settings-section h2,
+            body.mobile-ui .schedule-heading h2,
+            body.mobile-ui .comparison-heading h2 {
+                text-align: left;
+                font-size: 1.65rem;
+                margin-bottom: 12px;
+            }
+            body.mobile-ui .schedule-heading p,
+            body.mobile-ui .comparison-heading p {
+                font-size: 0.92rem;
+                line-height: 1.65;
+                color: rgba(226, 232, 240, 0.76);
+            }
+            body.mobile-ui .schedule-summary,
+            body.mobile-ui .comparison-summary {
+                grid-template-columns: 1fr;
+            }
+            body.mobile-ui .summary-card {
+                padding: 18px;
+                border-radius: 22px;
+                background: linear-gradient(180deg, rgba(17, 36, 65, 0.92), rgba(10, 20, 36, 0.9));
+            }
+            body.mobile-ui .schedule-hero,
+            body.mobile-ui .comparison-hero {
+                gap: 14px;
+            }
+            body.mobile-ui .schedule-board-header {
+                gap: 14px;
+                margin-bottom: 18px;
+            }
+            body.mobile-ui .schedule-board-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            body.mobile-ui .schedule-status-chip,
+            body.mobile-ui .schedule-board-badge {
+                min-height: 42px;
+                border-radius: 14px;
+                padding: 0 14px;
+            }
+            body.mobile-ui .schedule-grid:not(.force-desktop) {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            body.mobile-ui .day-col {
+                padding: 16px;
+                border-radius: 24px;
+                gap: 14px;
+                background: linear-gradient(180deg, rgba(22, 38, 67, 0.94), rgba(10, 18, 33, 0.96));
+            }
+            body.mobile-ui .slot-labels,
+            body.mobile-ui .slot {
+                grid-template-columns: 30px minmax(0, 1fr) 72px 72px;
+                gap: 6px;
+            }
+            body.mobile-ui .slot input {
+                height: 46px;
+                border-radius: 15px;
+            }
+            body.mobile-ui .slot-tools {
+                gap: 6px;
+            }
+            body.mobile-ui .slot-note-btn,
+            body.mobile-ui .slot-remove-btn {
+                width: 32px;
+                height: 32px;
+                border-radius: 11px;
+            }
+            body.mobile-ui .slot-note-panel {
+                padding: 12px;
+                border-radius: 18px;
+                background: rgba(6, 13, 26, 0.78);
+            }
+            body.mobile-ui .slot-note-panel textarea {
+                min-height: 88px;
+                border-radius: 14px;
+            }
+            body.mobile-ui .show-extra-btn {
                 min-height: 48px;
-                border-radius: 16px;
+                border-radius: 18px;
+            }
+            body.mobile-ui .comparison-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            body.mobile-ui .comparison-card {
+                border-radius: 24px;
+                padding: 16px;
+            }
+            body.mobile-ui .schedule-actions {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            body.mobile-ui .schedule-actions .btn {
+                width: 100%;
             }
             body.mobile-ui .notes-fab {
-                width: 62px;
-                height: 62px;
-                border-radius: 20px;
+                width: 64px;
+                height: 64px;
+                border-radius: 22px;
+                box-shadow: 0 20px 36px rgba(2, 8, 23, 0.38);
             }
             body.mobile-ui .notes-panel {
-                width: min(380px, calc(100vw - 20px));
+                width: min(400px, calc(100vw - 18px));
+                border-radius: 24px;
+                padding: 18px;
+            }
+            body.mobile-ui .mobile-dock {
+                display: flex;
             }
         }
     </style>
@@ -693,6 +1056,29 @@
         </div>
     </div>
 
+    <nav class="mobile-dock hidden" id="mobile-dock" aria-label="Mobil gezinim">
+        <button class="mobile-dock-btn" type="button" data-section-target="app" title="Ana ekran">
+            <i class="fas fa-home"></i>
+            <span>Ana</span>
+        </button>
+        <button class="mobile-dock-btn" type="button" data-section-target="schedule" title="Ders programı">
+            <i class="fas fa-calendar-week"></i>
+            <span>Plan</span>
+        </button>
+        <button class="mobile-dock-btn" type="button" data-section-target="comparison" title="Karşılaştırma">
+            <i class="fas fa-chart-column"></i>
+            <span>Analiz</span>
+        </button>
+        <button class="mobile-dock-btn" type="button" data-section-target="settings" title="Ayarlar">
+            <i class="fas fa-cog"></i>
+            <span>Ayar</span>
+        </button>
+        <button class="mobile-dock-btn" type="button" id="mobile-dock-notes-btn" title="Notlar">
+            <i class="fas fa-note-sticky"></i>
+            <span>Not</span>
+        </button>
+    </nav>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
@@ -740,6 +1126,9 @@
         const notesCloseBtn = document.getElementById('notes-close-btn');
         const notesTextarea = document.getElementById('notes-textarea');
         const notesSaveState = document.getElementById('notes-save-state');
+        const mobileDock = document.getElementById('mobile-dock');
+        const mobileDockButtons = document.querySelectorAll('#mobile-dock [data-section-target]');
+        const mobileDockNotesBtn = document.getElementById('mobile-dock-notes-btn');
 
         const GUEST_NOTES_STORAGE_KEY = 'odak_guest_notes';
         const BASE_SLOT_COUNT = 5;
@@ -763,9 +1152,11 @@
         let notesSaveTimer = null;
         let notesOpen = false;
         let notesDragState = { active: false, moved: false, startX: 0, startY: 0, originLeft: 0, originTop: 0 };
+        let currentSection = 'auth';
+        let openSlotNoteKeys = new Set();
 
         function emptySlot() {
-            return { subject: '', duration: '' };
+            return { subject: '', duration: '', note: '' };
         }
 
         function createEmptyScheduleState() {
@@ -776,7 +1167,7 @@
         }
 
         function cloneSlot(slot) {
-            return { subject: slot?.subject || '', duration: slot?.duration || '' };
+            return { subject: slot?.subject || '', duration: slot?.duration || '', note: slot?.note || '' };
         }
 
         function escapeHtmlAttr(value) {
@@ -821,8 +1212,10 @@
         function showSection(sectionName) {
             Object.values(sections).forEach(section => section.classList.add('hidden'));
             sections[sectionName].classList.remove('hidden');
+            currentSection = sectionName;
             if (sectionName === 'comparison') renderComparison();
             if (sectionName === 'settings') updateMobileInterfaceVisibility();
+            updateMobileDockState(sectionName);
             updateNotesPanelPosition();
         }
 
@@ -843,7 +1236,7 @@
                 const slots = Array.from({ length: TOTAL_SLOT_COUNT }, (_, slotIndex) => cloneSlot(sourceDay.slots?.[slotIndex]));
                 const filledExtraCount = slots
                     .slice(BASE_SLOT_COUNT)
-                    .reduce((count, slot, extraIndex) => (slot.subject.trim() || slot.duration.trim()) ? extraIndex + 1 : count, 0);
+                    .reduce((count, slot, extraIndex) => (slot.subject.trim() || slot.duration.trim() || slot.note.trim()) ? extraIndex + 1 : count, 0);
 
                 return {
                     extraVisibleCount: Math.min(Math.max(Number(sourceDay.extraVisibleCount || filledExtraCount || 0), filledExtraCount), EXTRA_SLOT_COUNT),
@@ -855,7 +1248,7 @@
         function serializeScheduleState() {
             return scheduleState.map(day => ({
                 extraVisibleCount: day.extraVisibleCount,
-                slots: day.slots.map(slot => ({ subject: slot.subject, duration: slot.duration }))
+                slots: day.slots.map(slot => ({ subject: slot.subject, duration: slot.duration, note: slot.note }))
             }));
         }
 
@@ -938,7 +1331,19 @@
             document.body.classList.toggle('mobile-ui', isMobileDevice() && mode === 'mobile');
             updateMobileInterfaceVisibility();
             setCheckedInterfaceMode(mode);
+            updateMobileDockState(currentSection);
             updateNotesPanelPosition();
+        }
+
+        function updateMobileDockState(activeSection = currentSection) {
+            const shouldShowDock = Boolean(currentUserUid) && isMobileDevice() && currentInterfaceMode === 'mobile' && activeSection !== 'auth';
+            mobileDock.classList.toggle('hidden', !shouldShowDock);
+
+            mobileDockButtons.forEach(button => {
+                button.classList.toggle('active', shouldShowDock && button.dataset.sectionTarget === activeSection);
+            });
+
+            mobileDockNotesBtn.classList.toggle('notes-active', shouldShowDock && notesOpen);
         }
 
         function setScheduleSaveStatus(label, state = 'idle') {
@@ -1297,6 +1702,7 @@
                 updateNotesPanelPosition();
                 notesTextarea.focus();
             }
+            updateMobileDockState(currentSection);
         }
 
         function resetApp() {
@@ -1311,6 +1717,7 @@
             allLogsData = {};
             scheduleLoaded = false;
             scheduleState = createEmptyScheduleState();
+            openSlotNoteKeys.clear();
 
             timerDisplay.innerText = '00:00:00';
             currentModeLabel.innerText = 'Mod Bekleniyor...';
@@ -1331,26 +1738,81 @@
             scheduleSummaryExtra.innerText = `${getTotalVisibleExtraCount()} Açık`;
         }
 
+        function getSlotNoteKey(dayIndex, slotIndex) {
+            return `${dayIndex}-${slotIndex}`;
+        }
+
+        function syncOpenSlotNoteKeys() {
+            openSlotNoteKeys = new Set(Array.from(openSlotNoteKeys).filter(key => {
+                const [dayIndex, slotIndex] = key.split('-').map(Number);
+                if (!Number.isInteger(dayIndex) || !Number.isInteger(slotIndex)) return false;
+
+                const day = scheduleState[dayIndex];
+                if (!day) return false;
+
+                return slotIndex >= 0 && slotIndex < BASE_SLOT_COUNT + day.extraVisibleCount;
+            }));
+        }
+
+        function clearOpenSlotNotesForDay(dayIndex) {
+            openSlotNoteKeys = new Set(Array.from(openSlotNoteKeys).filter(key => !key.startsWith(`${dayIndex}-`)));
+        }
+
+        function toggleSlotNote(dayIndex, slotIndex) {
+            const key = getSlotNoteKey(dayIndex, slotIndex);
+            if (openSlotNoteKeys.has(key)) openSlotNoteKeys.delete(key);
+            else openSlotNoteKeys.add(key);
+
+            renderScheduleGrid();
+
+            if (openSlotNoteKeys.has(key)) {
+                requestAnimationFrame(() => {
+                    scheduleGrid.querySelector(`textarea[data-day-index="${dayIndex}"][data-slot-index="${slotIndex}"][data-field="note"]`)?.focus();
+                });
+            }
+        }
+
         function buildScheduleSlot(dayIndex, slotIndex, isExtra = false) {
             const slot = scheduleState[dayIndex].slots[slotIndex];
-            const actionMarkup = isExtra
+            const noteKey = getSlotNoteKey(dayIndex, slotIndex);
+            const noteOpen = openSlotNoteKeys.has(noteKey);
+            const hasNote = Boolean(slot.note.trim());
+            const noteButtonClass = ['slot-note-btn', hasNote ? 'filled' : '', noteOpen ? 'active' : ''].filter(Boolean).join(' ');
+            const slotTitle = slot.subject.trim() || `${days[dayIndex]} - ${slotIndex + 1}. Ders`;
+            const removeMarkup = isExtra
                 ? `<button type="button" class="slot-remove-btn" data-day-index="${dayIndex}" data-slot-index="${slotIndex}" title="Alanı kapat"><i class="fas fa-minus"></i></button>`
                 : '<span class="slot-action-placeholder"></span>';
 
             return `
-                <div class="slot ${isExtra ? 'slot-extra' : ''}">
-                    <span class="slot-order">${String(slotIndex + 1).padStart(2, '0')}</span>
+                <div class="slot-block ${noteOpen ? 'slot-block-open' : ''}">
+                    <div class="slot ${isExtra ? 'slot-extra' : ''}">
+                        <span class="slot-order">${String(slotIndex + 1).padStart(2, '0')}</span>
                     <div class="slot-field slot-subject">
                         <input type="text" data-day-index="${dayIndex}" data-slot-index="${slotIndex}" data-field="subject" placeholder="${isExtra ? 'Ek ders' : 'Ders adı'}" value="${escapeHtmlAttr(slot.subject)}">
                     </div>
                     <div class="slot-field slot-duration">
                         <input type="text" data-day-index="${dayIndex}" data-slot-index="${slotIndex}" data-field="duration" placeholder="${isExtra ? '1 sa' : '2 sa'}" value="${escapeHtmlAttr(slot.duration)}">
                     </div>
-                    ${actionMarkup}
+                        <div class="slot-tools">
+                            <button type="button" class="${noteButtonClass}" data-day-index="${dayIndex}" data-slot-index="${slotIndex}" aria-expanded="${noteOpen}" title="Ders notu">
+                                <i class="fas fa-note-sticky"></i>
+                            </button>
+                            ${removeMarkup}
+                        </div>
+                    </div>
+                    <div class="slot-note-panel ${noteOpen ? 'open' : ''}">
+                        <div class="slot-note-meta">
+                            <span>${escapeHtmlAttr(slotTitle)}</span>
+                            <span>Otomatik kaydedilir</span>
+                        </div>
+                        <textarea data-day-index="${dayIndex}" data-slot-index="${slotIndex}" data-field="note" placeholder="Bu derse ait mini not">${escapeHtmlAttr(slot.note)}</textarea>
+                    </div>
                 </div>`;
         }
 
         function renderScheduleGrid() {
+            syncOpenSlotNoteKeys();
+
             scheduleGrid.innerHTML = days.map((day, dayIndex) => {
                 const baseRows = Array.from({ length: BASE_SLOT_COUNT }, (_, slotIndex) => buildScheduleSlot(dayIndex, slotIndex)).join('');
                 const extraRows = Array.from({ length: scheduleState[dayIndex].extraVisibleCount }, (_, extraIndex) => {
@@ -1370,7 +1832,7 @@
                             <span>#</span>
                             <span>Ders</span>
                             <span>Süre</span>
-                            <span></span>
+                            <span>AraÃ§</span>
                         </div>
                         ${baseRows}
                         ${extraRows}
@@ -1401,6 +1863,7 @@
 
             day.slots[lastVisibleSlotIndex] = emptySlot();
             day.extraVisibleCount -= 1;
+            clearOpenSlotNotesForDay(dayIndex);
 
             renderScheduleGrid();
             renderComparison();
@@ -1435,6 +1898,7 @@
 
         async function loadScheduleData() {
             scheduleLoaded = false;
+            openSlotNoteKeys.clear();
 
             if (!currentUserUid) {
                 scheduleState = createEmptyScheduleState();
@@ -1535,7 +1999,7 @@
         document.getElementById('go-schedule-from-comparison-btn').addEventListener('click', () => showSection('schedule'));
 
         scheduleGrid.addEventListener('input', event => {
-            const input = event.target.closest('input[data-day-index]');
+            const input = event.target.closest('input[data-day-index], textarea[data-day-index]');
             if (!input) return;
 
             const dayIndex = Number(input.dataset.dayIndex);
@@ -1543,8 +2007,10 @@
             const field = input.dataset.field;
 
             scheduleState[dayIndex].slots[slotIndex][field] = input.value;
-            renderScheduleSummary();
-            renderComparison();
+            if (field === 'duration') {
+                renderScheduleSummary();
+                renderComparison();
+            }
             queueScheduleSave();
         });
 
@@ -1555,11 +2021,27 @@
                 return;
             }
 
+            const noteButton = event.target.closest('.slot-note-btn');
+            if (noteButton) {
+                toggleSlotNote(Number(noteButton.dataset.dayIndex), Number(noteButton.dataset.slotIndex));
+                return;
+            }
+
             const removeButton = event.target.closest('.slot-remove-btn');
             if (removeButton) {
                 removeExtraSlot(Number(removeButton.dataset.dayIndex), Number(removeButton.dataset.slotIndex));
             }
         });
+
+        mobileDockButtons.forEach(button => {
+            button.addEventListener('click', async () => {
+                const targetSection = button.dataset.sectionTarget;
+                if (targetSection === 'settings' && currentUserUid) await loadSettings();
+                showSection(targetSection);
+            });
+        });
+
+        mobileDockNotesBtn.addEventListener('click', () => toggleNotesPanel());
 
         notesTextarea.addEventListener('input', () => {
             queueNotesSave();
@@ -1613,31 +2095,178 @@
         restoreNotesFabPosition();
         updateNotesPanelPosition();
 
-        document.getElementById('download-png-btn').addEventListener('click', () => {
-            const btn = document.getElementById('download-png-btn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Hazırlanıyor...';
+        function getVisibleSlotsForDay(dayIndex) {
+            const day = scheduleState[dayIndex];
+            return day.slots.slice(0, BASE_SLOT_COUNT + day.extraVisibleCount);
+        }
 
-            scheduleGrid.classList.add('force-desktop');
-            const element = document.getElementById('schedule-export-area');
+        function getVisibleNoteCount() {
+            return scheduleState.reduce((sum, _, dayIndex) => {
+                return sum + getVisibleSlotsForDay(dayIndex).filter(slot => slot.note.trim()).length;
+            }, 0);
+        }
 
-            setTimeout(() => {
-                html2canvas(element, {
-                    backgroundColor: '#0f172a',
-                    scale: 2
-                }).then(canvas => {
+        function buildScheduleExportMarkup() {
+            const generatedAt = new Date().toLocaleDateString('tr-TR', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            const totalMinutes = scheduleState.reduce((sum, _, dayIndex) => sum + getPlannedMinutesForDayIndex(dayIndex), 0);
+            const noteCount = getVisibleNoteCount();
+
+            const dayMarkup = days.map((day, dayIndex) => {
+                const slots = getVisibleSlotsForDay(dayIndex);
+                const rows = slots.map((slot, slotIndex) => {
+                    const hasNote = Boolean(slot.note.trim());
+                    const subjectLabel = slot.subject.trim() || 'Ders girilmedi';
+                    const durationLabel = slot.duration.trim() || '--';
+
+                    return `
+                        <div class="schedule-export-static-slot">
+                            <span class="slot-order">${String(slotIndex + 1).padStart(2, '0')}</span>
+                            <div class="schedule-export-subject ${slot.subject.trim() ? '' : 'is-empty'}">${escapeHtmlAttr(subjectLabel)}</div>
+                            <div class="schedule-export-duration ${slot.duration.trim() ? '' : 'is-empty'}">${escapeHtmlAttr(durationLabel)}</div>
+                            <div class="schedule-export-note">
+                                <span class="schedule-export-note-pill ${hasNote ? '' : 'empty'}">${hasNote ? 'Not' : '-'}</span>
+                            </div>
+                        </div>`;
+                }).join('');
+
+                return `
+                    <div class="day-col">
+                        <div class="day-header">
+                            <div class="day-chip">${String(dayIndex + 1).padStart(2, '0')}</div>
+                            <div>
+                                <div class="day-title">${day}</div>
+                                <div class="day-note">Haftalık plan görünümü</div>
+                            </div>
+                        </div>
+                        <div class="schedule-export-static-head">
+                            <span>#</span>
+                            <span>Ders</span>
+                            <span>Süre</span>
+                            <span>Not</span>
+                        </div>
+                        ${rows}
+                    </div>`;
+            }).join('');
+
+            return `
+                <div class="schedule-export-render">
+                    <div class="schedule-export-top">
+                        <div>
+                            <div class="schedule-export-brand">
+                                <span>Odak Program</span>
+                            </div>
+                            <div class="schedule-export-title">Haftalık Ders Programı</div>
+                            <div class="schedule-export-subtitle">Program özeti ${generatedAt} tarihinde oluşturuldu. PNG çıktısı sabit masaüstü yerleşimiyle ve yüksek çözünürlükte hazırlanır.</div>
+                        </div>
+                        <div class="schedule-export-summary">
+                            <div class="summary-card">
+                                <span>Toplam Plan</span>
+                                <strong>${formatMinutesLabel(totalMinutes)}</strong>
+                            </div>
+                            <div class="summary-card">
+                                <span>Ek Alan</span>
+                                <strong>${getTotalVisibleExtraCount()} Açık</strong>
+                            </div>
+                            <div class="summary-card">
+                                <span>Notlu Ders</span>
+                                <strong>${noteCount}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="schedule-grid">
+                        ${dayMarkup}
+                    </div>
+                </div>`;
+        }
+
+        function waitForNextPaint() {
+            return new Promise(resolve => {
+                requestAnimationFrame(() => requestAnimationFrame(resolve));
+            });
+        }
+
+        function downloadCanvasAsPng(canvas, fileName) {
+            return new Promise((resolve, reject) => {
+                if (typeof canvas.toBlob === 'function') {
+                    canvas.toBlob(blob => {
+                        if (!blob) {
+                            reject(new Error('PNG blob oluşturulamadı'));
+                            return;
+                        }
+
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.download = fileName;
+                        link.href = url;
+                        link.click();
+                        setTimeout(() => URL.revokeObjectURL(url), 1500);
+                        resolve();
+                    }, 'image/png');
+                    return;
+                }
+
+                try {
                     const link = document.createElement('a');
-                    link.download = 'Odak-Ders-Programi.png';
+                    link.download = fileName;
                     link.href = canvas.toDataURL('image/png');
                     link.click();
-                }).catch(() => {
-                    alert('PNG çıktısı hazırlanırken bir hata oluştu. Lütfen tekrar dene.');
-                }).finally(() => {
-                    scheduleGrid.classList.remove('force-desktop');
-                    btn.innerHTML = '<i class="fas fa-image"></i> PNG Olarak İndir';
+                    resolve();
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        async function exportScheduleAsPng() {
+            const btn = document.getElementById('download-png-btn');
+            const host = document.createElement('div');
+            host.className = 'capture-host';
+            host.innerHTML = buildScheduleExportMarkup();
+            document.body.appendChild(host);
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Hazırlanıyor...';
+
+            try {
+                if (document.fonts?.ready) await document.fonts.ready;
+                await waitForNextPaint();
+
+                const exportNode = host.firstElementChild;
+                const width = Math.ceil(exportNode.scrollWidth);
+                const height = Math.ceil(exportNode.scrollHeight);
+                const scale = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+
+                const canvas = await html2canvas(exportNode, {
+                    backgroundColor: '#08111f',
+                    scale,
+                    useCORS: true,
+                    logging: false,
+                    width,
+                    height,
+                    windowWidth: width,
+                    windowHeight: height,
+                    scrollX: 0,
+                    scrollY: 0
                 });
-            }, 300);
-        });
+
+                await downloadCanvasAsPng(canvas, 'Odak-Ders-Programi.png');
+            } catch (error) {
+                alert('PNG çıktısı hazırlanırken bir hata oluştu. Lütfen tekrar dene.');
+            } finally {
+                host.remove();
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-image"></i> PNG Olarak İndir';
+            }
+        }
+
+        document.getElementById('download-png-btn').addEventListener('click', exportScheduleAsPng);
 
     </script>
 </body>
 </html>
+
